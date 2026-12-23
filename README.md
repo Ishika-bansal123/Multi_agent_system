@@ -1,260 +1,69 @@
-# 🔍 Multi-Agent Research System
+# Multi-Agent Research System
 
-An AI-powered research assistant that uses a team of specialized AI agents to automatically search the web, extract relevant information, generate a structured research report, and critique the final output.
+## Run locally in VS Code (Windows)
 
-Built with **FastAPI**, **LangChain**, **Mistral AI**, **Tavily Search**, and a modern **Vite + JavaScript** frontend.
+Install Python 3.10 or newer and Node.js 20.19+ or 22.12+ with npm. Open this
+folder in VS Code using **File → Open Folder**. Open two PowerShell terminals.
 
----
+### Terminal 1 — backend
 
-## 🚀 Features
+From the project root run
 
-- 🔎 AI-powered web search using Tavily
-- 📄 Automatic content extraction from web pages
-- 📝 Structured research report generation
-- 🧐 AI-based report critique and evaluation
-- 📋 Copy report to clipboard
-- 📥 Download report as a text file
-- 🎯 Interactive and responsive user interface
-- ⚡ FastAPI backend with REST API
-- 🤖 Multi-Agent architecture using LangChain
-
----
-
-## 🏗️ Architecture
-
-```
-                User
-                  │
-                  ▼
-         Frontend (Vite + JS)
-                  │
-          HTTP REST API
-                  │
-                  ▼
-         FastAPI Backend
-                  │
-      ┌───────────┼───────────┐
-      │           │           │
-      ▼           ▼           ▼
- Search Agent  Reader Agent  Writer Agent
-      │           │
-      └──────► Critic Agent ◄──────┘
-                  │
-                  ▼
-         Final Research Report
-```
-
----
-
-## 🤖 AI Agent Workflow
-
-### 🔎 Search Agent
-
-- Searches the web for reliable and recent information
-- Uses Tavily Search API
-- Collects titles, URLs, and summaries
-
----
-
-### 📄 Reader Agent
-
-- Reads the most relevant web pages
-- Extracts useful content
-- Removes unnecessary HTML elements
-
----
-
-### 📝 Writer Agent
-
-- Combines all gathered information
-- Produces a well-structured research report
-- Generates:
-  - Introduction
-  - Key Findings
-  - Conclusion
-  - Sources
-
----
-
-### 🧐 Critic Agent
-
-Reviews the generated report and provides:
-
-- Overall score
-- Strengths
-- Suggestions
-- Final verdict
-
----
-
-# 🛠️ Tech Stack
-
-## Frontend
-
-- HTML5
-- CSS3
-- JavaScript (ES6)
-- Vite
-
----
-
-## Backend
-
-- FastAPI
-- Python
-- LangChain
-- Mistral AI
-- Tavily Search API
-- BeautifulSoup
-- Requests
-
----
-
-## AI & LLM
-
-- Mistral Small
-- LangChain Agents
-- Prompt Engineering
-
----
-
-# 📂 Project Structure
-
-```
-MULTI_AGENT_SYSTEM
-│
-├── backend
-│   ├── app.py
-│   ├── agents.py
-│   ├── pipeline.py
-│   ├── tools.py
-│   ├── requirements.txt
-│   └── .env
-│
-├── frontend
-│   ├── src
-│   ├── public
-│   ├── package.json
-│   └── vite.config.js
-│
-└── README.md
-```
-
----
-
-# Installation
-
-## Clone Repository
-
-```bash
-git clone <repository-url>
-cd MULTI_AGENT_SYSTEM
-```
-
----
-
-## Backend Setup
-
-```bash
+~~~powershell
 cd backend
-
 python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+code .env
+~~~
 
-# Windows
-.venv\Scripts\activate
+Enter your Google Gemini and Tavily API keys in backend/.env and save it.
+If you already have the keys in the original project, you can copy that
+backend/.env instead. Keep this file private.
 
-pip install -r requirements.txt
-```
+~~~powershell
+.\.venv\Scripts\python.exe -m uvicorn app:app --reload --host 127.0.0.1 --port 8000
+~~~
 
-Create a `.env` file inside the backend directory:
+Check http://127.0.0.1:8000/health or http://127.0.0.1:8000/docs.
 
-```env
-MISTRAL_API_KEY=YOUR_API_KEY
-TAVILY_API_KEY=YOUR_API_KEY
-```
+### Terminal 2 — frontend
 
-Run the backend:
+From the project root run
 
-```bash
-uvicorn app:app --reload
-```
-
-Backend runs at:
-
-```
-http://127.0.0.1:8000
-```
-
----
-
-## Frontend Setup
-
-```bash
+~~~powershell
 cd frontend
+npm.cmd ci
+npm.cmd run dev
+~~~
 
-npm install
+Open http://localhost:5173. Leave both terminals running. Turn demo mode off
+to send a real research request. Real research uses your API keys and may incur
+provider charges.
 
-npm run dev
-```
+## How the connection works
 
-Frontend runs at:
+The browser sends POST /api/research to Vite. Vite removes the /api prefix
+and forwards the request to http://127.0.0.1:8000/research. No frontend .env
+file is needed locally. Remove any old VITE_RESEARCH_API_URL override from
+frontend/.env or frontend/.env.local and restart Vite if you add one.
 
-```
-http://localhost:5173
-```
+To check the proxy, open http://localhost:5173/api/health. It should return
+{"status":"ok"}. If it fails, check that the backend is running on port 8000.
+If research fails after health succeeds, inspect the backend terminal for the
+provider error and check your keys, network access and provider quota.
 
----
+For a deployed frontend, set VITE_RESEARCH_API_URL to the full public backend
+research URL at frontend build time. Configure FRONTEND_ORIGINS in the backend
+environment with the deployed frontend origin, without a path. The Vite dev
+proxy is available only during local development.
 
+## Tests
 
+From the backend directory, after installing dependencies
 
-# API Endpoint
+~~~powershell
+.\.venv\Scripts\python.exe -m unittest test_app
+~~~
 
-### POST /research
-
-Request
-
-```json
-{
-    "topic": "Artificial Intelligence in Healthcare"
-}
-```
-
-Response
-
-```json
-{
-    "success": true,
-    "topic": "...",
-    "search_results": "...",
-    "scraped_content": "...",
-    "report": "...",
-    "feedback": "..."
-}
-```
-
----
-
-# Future Improvements
-
-- PDF export
-- Citation management
-- Research history
-- User authentication
-- Multi-language support
-- Streaming responses
-- Dark mode
-- Source confidence scoring
-
----
-
-# Author
-
-**Ishika Bansal**
-
-B.Tech Computer Science & Engineering
-
-National Institute of Technology Jalandhar
-
----
-
-## ⭐ If you found this project useful, consider giving it a star.
+These tests mock the research pipeline and do not call paid services.

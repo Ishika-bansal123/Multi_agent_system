@@ -1,7 +1,6 @@
 import "./styles.css";
 import { marked } from "marked";
-const API_URL =
-  import.meta.env.VITE_RESEARCH_API_URL 
+const API_URL = import.meta.env.VITE_RESEARCH_API_URL?.trim() || "/api/research";
 
 console.log("API URL:", API_URL);
 const sampleResult = {
@@ -353,7 +352,7 @@ async function runResearch(event) {
 
     // HTTP Error
     if (!response.ok) {
-      throw new Error(payload.message || "Research request failed.");
+      throw new Error(payload.message || payload.detail || payload.error || `Research request failed (HTTP ${response.status}).`);
     }
 
     // Backend returned success = false

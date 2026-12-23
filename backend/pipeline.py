@@ -11,7 +11,7 @@ def run_research_pipeline(topic:str) -> dict:
     search_result = search_agent.invoke({
         "messages" : [("user", f"Find recent, reliable and detailed info about: {topic}")]
     })
-    state["search_results"] = search_result['messages'][-1].content
+    state["search_results"] = str(search_result['messages'][-1].text)
     print("\n search result ",state['search_results'])
 
 
@@ -23,12 +23,12 @@ def run_research_pipeline(topic:str) -> dict:
     reader_agent = build_reader_agent()
     reader_result =  reader_agent.invoke({
         "messages": [("user",
-                      f"Based on the ollowing search resuls about '{topic}',"
-                      f"pick the most relevant URL and scrape it for deeper content.\n\n"
-                      f"Search Results:\n{state['search_results'][:800]}"
-                      )]
+                    f"Based on the ollowing search resuls about '{topic}',"
+                    f"pick the most relevant URL and scrape it for deeper content.\n\n"
+                    f"Search Results:\n{state['search_results'][:800]}"
+                    )]
     })
-    state['scraped_content'] = reader_result['messages'][-1].content
+    state['scraped_content'] = str(reader_result['messages'][-1].text)
     print("\nscraped content\n", state['scraped_content'])
 
     #step 3 - writer chain
@@ -42,10 +42,10 @@ def run_research_pipeline(topic:str) -> dict:
         f"DETAILED SCRAPED CONTENT : \n {state['scraped_content']}"
 
     )
-    state["report"] = writer_chain.invoke({
+    state["report"] = str(writer_chain.invoke({
         "topic" : topic,
         "research" : research_combined
-    })
+    }))
 
     print("\n Final report\n", state['report'])
 
@@ -55,9 +55,9 @@ def run_research_pipeline(topic:str) -> dict:
     print("step 4 - critic is reviewing the report...")   
     print("="*50)
     
-    state["feedback"] = critic_chain.invoke({
+    state["feedback"] = str(critic_chain.invoke({
         "report":state['report']
-    })
+    }))
 
     print("\n critic report \n", state['feedback'])
     return state

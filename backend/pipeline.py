@@ -1,5 +1,14 @@
 from agents import build_reader_agent,build_search_agent,writer_chain,critic_chain
 
+import re
+
+PASS_SCORE = 7
+MAX_REVISIONS = 2
+
+def get_score(feedback: str):
+    match = re.search(r"score\W*(\d+(?:\.\d+)?)\s*/\s*10", feedback, re.IGNORECASE)
+    return float(match.group(1)) if match else None
+
 def run_research_pipeline(topic:str) -> dict:
     state = {}
     #search agent working
@@ -60,6 +69,26 @@ def run_research_pipeline(topic:str) -> dict:
     }))
 
     print("\n critic report \n", state['feedback'])
+
+    # feedback loop: rewrite while the score is low
+    best_score = get_score(state["feedback"])
+    feedback = state["feedback"]
+    for attempt in range(MAX_REVISIONS):
+        if best_score is None or best_score >= PASS_SCORE:
+            break
+        print(f"\n score {best_score}/10, revising (attempt {attempt + 1})")
+        report = str(writer_chain.invoke({
+            "topic": topic,
+            "research": research_combined
+                + "\n\nREVIEWER FEEDBACK ON THE LAST DRAFT (use only facts from the research):\n"
+                + feedback
+        }))
+        feedback = str(critic_chain.invoke({"report": report}))
+        score = get_score(feedback)
+        if score is not None and score > best_score:
+            best_score = score
+            state["report"], state["feedback"] = report, feedback
+
     return state
 
 if __name__ == "__main__":

@@ -129,6 +129,10 @@ critic_prompt = ChatPromptTemplate.from_messages([
 
 
 
+     Areas to improve:
+
+     - ...
+
      One line verdict:
 
      ..."""
@@ -140,4 +144,3 @@ critic_prompt = ChatPromptTemplate.from_messages([
 
 
 critic_chain = critic_prompt | llm | StrOutputParser()
-

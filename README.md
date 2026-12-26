@@ -15,6 +15,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 code .env
+
+uvicorn app:app --reload --port 8000
 ~~~
 
 Enter your Google Gemini and Tavily API keys in backend/.env and save it.
